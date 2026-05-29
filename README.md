@@ -96,7 +96,7 @@ GEMINI_API_KEY=your-google-gemini-api-key
 ```
 
 ### 3. Database Schema Migration
-To initialize your Supabase Postgres database, navigate to your Supabase SQL Editor and run the queries defined inside [schema.sql](file:///home/johan/WebDev/next-js/librecv/supabase/migrations/schema.sql). This will set up:
+To initialize your Supabase Postgres database, navigate to your Supabase SQL Editor and run the queries defined inside [schema.sql](/supabase/migrations/schema.sql). This will set up:
 - The `profiles` table (automatically synced via trigger upon user registration)
 - The `templates` catalog
 - The `resumes` table with standard RFC 4122 `UUID` identifiers
@@ -114,8 +114,8 @@ Open [http://localhost:3000](http://localhost:3000) on your local browser to beg
 
 We welcome contributions from developers, designers, copywriters, and professionals of all sectors! 
 
-To get started, please read our [CONTRIBUTING.md](file:///home/johan/WebDev/next-js/librecv/CONTRIBUTING.md) guide and review our [CODE_OF_CONDUCT.md](file:///home/johan/WebDev/next-js/librecv/CODE_OF_CONDUCT.md).
+To get started, please read our [CONTRIBUTING.md](/CONTRIBUTING.md) guide and review our [CODE_OF_CONDUCT.md](/CODE_OF_CONDUCT.md).
 
 ## 📄 License
 
-LibreCV is open-source software licensed under the MIT License. See `LICENSE` for details.
+LibreCV is open-source software licensed under the AGPL3.0 License. See [LICENSE](/LICENSE) for details.

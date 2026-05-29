@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useResumeStore } from "@/store/resumeStore";
+import { useResumeStore, INITIAL_RESUME_CONTENT } from "@/store/resumeStore";
 import { supabase, mockDb, isSupabaseConfigured, generateUUID } from "@/lib/supabase";
 import {
   Sparkles,
@@ -101,17 +101,37 @@ export default function DashboardPage() {
     setLoading(false);
   };
 
+const PRISTINE_BLANK_CONTENT = {
+  personal: {
+    fullName: "",
+    title: "",
+    email: "",
+    phone: "",
+    location: "",
+    website: "",
+    linkedin: "",
+    github: "",
+    summary: ""
+  },
+  experience: [],
+  education: [],
+  projects: [],
+  skills: [],
+  languages: [],
+  customSections: []
+};
+
   const handleCreateNewResume = async (templateSlug = "minimal", initialPresetType?: string) => {
     // Create new blank or pre-built model based on industry sectors
-    let defaultContent = JSON.parse(JSON.stringify(useResumeStore.getState().resume.content));
+    let defaultContent: any;
     let title = "New Multi-Sector Resume";
 
     if (initialPresetType === "agronomy") {
       title = "Alex Rivera - Sustainable Agronomist CV";
+      defaultContent = JSON.parse(JSON.stringify(INITIAL_RESUME_CONTENT));
     } else if (initialPresetType === "healthcare") {
       title = "Jordan Taylor - Nurse Practitioner CV";
       defaultContent = {
-        ...defaultContent,
         personal: {
           fullName: "Jordan Taylor, NP",
           title: "Lead Family Nurse Practitioner",
@@ -135,18 +155,34 @@ export default function DashboardPage() {
             description: "Direct patient care and clinical evaluations for diverse patient rosters. Diagnosed acute ailments and prescribed treatments.\nOptimized clinic intake systems, reducing patient wait times by an average of 18 minutes while keeping patient satisfaction scores above 96%.\nSpearheaded a preventative diabetic education program that led to a 15% reduction in ER admissions among program candidates."
           }
         ],
+        education: [
+          {
+            id: "edu-hp-1",
+            institution: "University of Texas at Austin",
+            degree: "Master of Science in Nursing (MSN)",
+            fieldOfStudy: "Family Nurse Practitioner",
+            location: "Austin, TX",
+            startDate: "2016-09",
+            endDate: "2018-05",
+            gpa: "3.90"
+          }
+        ],
+        projects: [],
         skills: [
           {
             id: "sk-hp-1",
             category: "Clinical Competencies",
             items: ["Primary Care & Diagnostics", "Patient Care Plans", "Emergency Triage", "Electronic Health Records (EHR)", "Pharmacology & Medication Safety"]
           }
-        ]
+        ],
+        languages: [
+          { name: "English", proficiency: "Native" }
+        ],
+        customSections: []
       };
     } else if (initialPresetType === "logistics") {
       title = "Taylor Mason - Logistics Director CV";
       defaultContent = {
-        ...defaultContent,
         personal: {
           fullName: "Taylor Mason",
           title: "Logistics Operations & Supply Chain Director",
@@ -170,14 +206,33 @@ export default function DashboardPage() {
             description: "Managed logistics routing and courier coordination across 14 global distribution facilities, handling 50k+ daily transits.\nRestructured fleet routing procedures, slashing shipping fuel expenditure by 18% ($240k saved annually) and maximizing on-time delivery rates to 99.4%.\nNegotiated third-party freight tariffs and transit agreements, yielding an ongoing 11% operational savings."
           }
         ],
+        education: [
+          {
+            id: "edu-log-1",
+            institution: "University of Illinois",
+            degree: "Bachelor of Science",
+            fieldOfStudy: "Supply Chain Management & Logistics",
+            location: "Urbana-Champaign, IL",
+            startDate: "2010-09",
+            endDate: "2014-05",
+            gpa: "3.72"
+          }
+        ],
+        projects: [],
         skills: [
           {
             id: "sk-log-1",
             category: "Supply Chain & Ops",
             items: ["Transit Optimization", "Tariffs & Customs", "Fleet Capacity Analytics", "Warehouse Systems Management (WMS)", "Contract Negotiations"]
           }
-        ]
+        ],
+        languages: [
+          { name: "English", proficiency: "Native" }
+        ],
+        customSections: []
       };
+    } else {
+      defaultContent = JSON.parse(JSON.stringify(PRISTINE_BLANK_CONTENT));
     }
 
     const newResumeData: any = {

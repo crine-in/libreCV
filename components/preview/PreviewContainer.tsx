@@ -51,7 +51,7 @@ export default function PreviewContainer() {
   };
 
   // Custom click-handler to navigate to that section in the editor when clicking on the preview!
-  // This makes the preview AS INTERACTIVE AS CANVA AND NOTION! Very high quality!
+
   const renderTemplate = () => {
     const props = {
       resume,

@@ -59,7 +59,9 @@ import {
   RefreshCw,
   Plus,
   X,
-  GripVertical
+  GripVertical,
+  Save,
+  Loader2
 } from "lucide-react";
 
 // Sortable item wrapper for navigation items
@@ -92,10 +94,10 @@ function SortableNavItem({ item, activeSection, setActiveSection }: SortableNavI
     <div
       ref={setNodeRef}
       style={style}
-      className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold tracking-tight transition-all group/nav border border-transparent select-none
-        ${isActive 
-          ? "bg-teal-50 dark:bg-teal-950/20 text-teal-700 dark:text-teal-400 shadow-2xs border-teal-500/10" 
-          : "text-zinc-650 dark:text-zinc-400 hover:bg-zinc-100/50 dark:hover:bg-zinc-850/60"}`}
+      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-semibold tracking-tight transition-all group/nav border select-none
+        ${isActive
+          ? "bg-teal-500/10 dark:bg-teal-500/20 text-teal-700 dark:text-teal-400 shadow-2xs border-teal-500/20 font-bold"
+          : "border-transparent text-zinc-650 dark:text-zinc-400 hover:bg-zinc-100/50 dark:hover:bg-zinc-850/60"}`}
     >
       <button
         type="button"
@@ -107,9 +109,9 @@ function SortableNavItem({ item, activeSection, setActiveSection }: SortableNavI
       </button>
 
       {/* Grip handle for drag and drop */}
-      <div 
-        {...attributes} 
-        {...listeners} 
+      <div
+        {...attributes}
+        {...listeners}
         className="p-1 cursor-grab active:cursor-grabbing text-zinc-300 hover:text-zinc-450 dark:text-zinc-700 dark:hover:text-zinc-550 rounded shrink-0 no-print flex items-center justify-center opacity-0 group-hover/nav:opacity-100 transition-opacity"
       >
         <GripVertical className="w-3.5 h-3.5" />
@@ -140,39 +142,41 @@ export default function BuilderPage() {
   const [showAddCustomModal, setShowAddCustomModal] = useState(false);
   const [aiPanelOpen, setAiPanelOpen] = useState(false);
 
-  // Autosave status indicator
-  const [savingStatus, setSavingStatus] = useState<"saved" | "saving" | "error">("saved");
+  // Save status indicator
+  const [savingStatus, setSavingStatus] = useState<"saved" | "saving" | "error" | "unsaved">("saved");
   const [user, setUser] = useState<any>(null);
+  const [lastSavedResume, setLastSavedResume] = useState<string>("");
+  const [isExporting, setIsExporting] = useState(false);
 
   // Quick preset colors
   const colorPresets = [
-    { name: "Teal (Default)", hex: "#0f766e" },
-    { name: "Indigo Professional", hex: "#4f46e5" },
-    { name: "Emerald Growth", hex: "#059669" },
-    { name: "Crimson Bold", hex: "#dc2626" },
-    { name: "Amber Energetic", hex: "#d97706" },
-    { name: "Slate Minimalist", hex: "#475569" },
-    { name: "Violet Creative", hex: "#7c3aed" }
+    { name: "Modern Teal", hex: "#0f766e" },
+    { name: "Executive Indigo", hex: "#4f46e5" },
+    { name: "Classic Green", hex: "#059669" },
+    { name: "Bold Crimson", hex: "#dc2626" },
+    { name: "Warm Amber", hex: "#d97706" },
+    { name: "Minimal Slate", hex: "#475569" },
+    { name: "Creative Violet", hex: "#7c3aed" }
   ];
 
   // Fonts
   const fonts = [
-    { key: "sans", name: "Sans Serif (Inter)" },
-    { key: "serif", name: "Classic Serif (Merriweather)" },
-    { key: "mono", name: "Modern Mono (Fira Code)" }
+    { key: "sans", name: "Modern (Inter)" },
+    { key: "serif", name: "Classic (Merriweather)" },
+    { key: "mono", name: "Technical (Fira Code)" }
   ];
 
   // Spacing
   const spacings = [
-    { key: "compact", name: "Compact" },
-    { key: "normal", name: "Balanced" },
-    { key: "loose", name: "Loose / Detailed" }
+    { key: "compact", name: "Compact (fits more on one page)" },
+    { key: "normal", name: "Balanced (standard)" },
+    { key: "loose", name: "Spacious (easier to read)" }
   ];
 
   // Font Sizes
   const fontSizes = [
     { key: "small", name: "Small" },
-    { key: "medium", name: "Medium" },
+    { key: "medium", name: "Medium (recommended)" },
     { key: "large", name: "Large" }
   ];
 
@@ -209,46 +213,85 @@ export default function BuilderPage() {
     }
   }, []);
 
-  // Debounced Autosave Sync logic
-  useEffect(() => {
+  // Save action execution
+  const handleSave = async () => {
     if (!resume) return;
 
     setSavingStatus("saving");
-    
-    const saveTimer = setTimeout(async () => {
-      try {
-        const resumeData = {
-          id: resume.id || "sandbox",
-          user_id: user?.id || null,
-          title: resume.title,
-          template_slug: resume.templateSlug,
-          theme_config: resume.themeConfig,
-          content: resume.content,
-          section_order: resume.sectionOrder,
-          is_published: resume.isPublished,
-          updated_at: new Date().toISOString()
-        };
+    try {
+      const resumeData = {
+        id: resume.id || "sandbox",
+        user_id: user?.id || null,
+        title: resume.title,
+        template_slug: resume.templateSlug,
+        theme_config: resume.themeConfig,
+        content: resume.content,
+        section_order: resume.sectionOrder,
+        is_published: resume.isPublished,
+        updated_at: new Date().toISOString()
+      };
 
-        if (isSupabaseConfigured && supabase && user?.id && resume.id && !resume.id.startsWith("sandbox")) {
-          const { error } = await supabase
-            .from("resumes")
-            .upsert([resumeData]);
-          
-          if (error) throw error;
-        } else {
-          // Sync fallback to mock database
-          await mockDb.saveResume(resumeData);
-        }
-        
-        setSavingStatus("saved");
-      } catch (err) {
-        console.error("Autosave sync failed:", err);
-        setSavingStatus("error");
+      if (isSupabaseConfigured && supabase && user?.id && resume.id && !resume.id.startsWith("sandbox")) {
+        const { error } = await supabase
+          .from("resumes")
+          .upsert([resumeData]);
+
+        if (error) throw error;
+      } else {
+        // Sync fallback to mock database
+        await mockDb.saveResume(resumeData);
       }
-    }, 1500);
 
-    return () => clearTimeout(saveTimer);
-  }, [resume, user]);
+      setLastSavedResume(JSON.stringify(resume));
+      setSavingStatus("saved");
+    } catch (err) {
+      console.error("Save failed:", err);
+      setSavingStatus("error");
+    }
+  };
+
+  // Compare current resume with last saved state to determine dirty/unsaved status
+  useEffect(() => {
+    if (!resume) return;
+
+    const resumeStr = JSON.stringify(resume);
+
+    // Set initial saved baseline if not set yet
+    if (!lastSavedResume) {
+      setLastSavedResume(resumeStr);
+      setSavingStatus("saved");
+      return;
+    }
+
+    if (savingStatus === "saving") return;
+
+    if (resumeStr === lastSavedResume) {
+      setSavingStatus("saved");
+    } else {
+      setSavingStatus("unsaved");
+    }
+  }, [resume, lastSavedResume, savingStatus]);
+
+  // Keep a ref of handleSave to avoid re-binding keydown event listener unnecessarily
+  const handleSaveRef = React.useRef(handleSave);
+  useEffect(() => {
+    handleSaveRef.current = handleSave;
+  });
+
+  // CTRL+S / CMD+S Keyboard Shortcut Save Trigger
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        handleSaveRef.current();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
 
   const handlePresetColorClick = (hex: string) => {
     setCustomColor(hex);
@@ -297,19 +340,19 @@ export default function BuilderPage() {
   // Base list of navigation items mapping to layout sections
   const staticNavigationItems = [
     { id: "personal", label: "Contact Info", icon: User },
-    { id: "experience", label: "Work History", icon: Briefcase },
+    { id: "experience", label: "Work Experience", icon: Briefcase },
     { id: "education", label: "Education", icon: GraduationCap },
     { id: "projects", label: "Projects", icon: FolderGit2 },
-    { id: "skills", label: "Core Skills", icon: ListChecks },
+    { id: "skills", label: "Skills", icon: ListChecks },
     { id: "languages", label: "Languages", icon: LanguagesIcon },
-    { id: "customSections", label: "Custom Lists", icon: Sliders }
+    { id: "customSections", label: "Custom Sections", icon: Sliders }
   ];
 
   // Merge static section definitions with any new custom list sections
   const getNavigationItems = () => {
     const customSecs = resume.content.customSections || [];
     const items = [...staticNavigationItems];
-    
+
     // Replace customSections with detailed titles if any exist
     if (customSecs.length > 0) {
       // Remove generic customSections nav
@@ -336,7 +379,7 @@ export default function BuilderPage() {
       // Map custom keys (like custom-cust-1) to base generic order key
       const keyA = a.id.startsWith("custom-") ? "customSections" : a.id;
       const keyB = b.id.startsWith("custom-") ? "customSections" : b.id;
-      
+
       const indexA = order.indexOf(keyA);
       const indexB = order.indexOf(keyB);
       return indexA - indexB;
@@ -354,7 +397,7 @@ export default function BuilderPage() {
 
       const oldIndex = resume.sectionOrder.indexOf(activeKey);
       const newIndex = resume.sectionOrder.indexOf(overKey);
-      
+
       if (oldIndex !== -1 && newIndex !== -1) {
         const updatedOrder = arrayMove(resume.sectionOrder, oldIndex, newIndex);
         useResumeStore.getState().setSectionOrder(updatedOrder);
@@ -362,8 +405,37 @@ export default function BuilderPage() {
     }
   };
 
-  const handlePrint = () => {
-    window.print();
+  const handlePrint = async () => {
+    if (!resume) return;
+    setIsExporting(true);
+    try {
+      const response = await fetch("/api/export-pdf", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ resume }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to generate PDF");
+      }
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${resume.title || "resume"}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error("PDF Export failed, falling back to local print:", err);
+      window.print();
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   const toggleDarkMode = () => {
@@ -379,7 +451,7 @@ export default function BuilderPage() {
     <div className={`flex flex-col min-h-screen bg-zinc-50 dark:bg-zinc-950 transition-colors duration-200`}>
       {/* Premium Builder Header */}
       <header className="sticky top-0 z-30 flex items-center justify-between px-6 py-3.5 bg-white dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800/85 shadow-xs no-print select-none">
-        
+
         {/* Brand logo, Dashboard backlink & Editable title */}
         <div className="flex items-center gap-4">
           <Link
@@ -388,9 +460,9 @@ export default function BuilderPage() {
           >
             ← Dashboard
           </Link>
-          
+
           <div className="h-4 w-px bg-zinc-200 dark:bg-zinc-800" />
-          
+
           <input
             type="text"
             value={resume.title}
@@ -399,21 +471,26 @@ export default function BuilderPage() {
             title="Rename Resume"
           />
 
-          {/* Autosaving dynamic badge indicators */}
+          {/* Dynamic badge indicators for manual saving */}
           {savingStatus === "saving" && (
-            <span className="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-teal-650 bg-teal-50 dark:bg-teal-950/20 px-2 py-0.5 rounded">
-              <RefreshCw className="w-2.5 h-2.5 animate-spin" />
-              Syncing
+            <span className="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-teal-650 bg-teal-50 dark:bg-teal-950/20 px-2.5 py-1 rounded-md border border-teal-550/10 animate-pulse">
+              <Loader2 className="w-2.5 h-2.5 animate-spin text-teal-700 dark:text-teal-400" />
+              Saving...
             </span>
           )}
           {savingStatus === "saved" && (
-            <span className="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-600 bg-emerald-50 dark:bg-emerald-950/20 px-2 py-0.5 rounded">
+            <span className="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-600 bg-emerald-50 dark:bg-emerald-950/20 px-2.5 py-1 rounded-md border border-emerald-500/10">
               ✓ Saved
             </span>
           )}
+          {savingStatus === "unsaved" && (
+            <span className="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-amber-600 bg-amber-50 dark:bg-amber-950/20 px-2.5 py-1 rounded-md border border-amber-500/10">
+              ● Unsaved changes
+            </span>
+          )}
           {savingStatus === "error" && (
-            <span className="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-red-500 bg-red-50 dark:bg-red-950/20 px-2 py-0.5 rounded">
-              ⚠ Error
+            <span className="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-red-500 bg-red-50 dark:bg-red-950/20 px-2.5 py-1 rounded-md border border-red-500/10 animate-pulse">
+              ⚠ Error Saving
             </span>
           )}
         </div>
@@ -459,11 +536,11 @@ export default function BuilderPage() {
                 <div className="text-[9px] font-bold text-zinc-400 px-2 py-1 uppercase tracking-wider">Select Style Template</div>
                 <div className="space-y-0.5 mt-1">
                   {[
-                    { slug: "minimal", name: "Minimal Standard", desc: "Clean & classic academic layout" },
-                    { slug: "developer", name: "Developer / Markdown", desc: "Monospace tags, optimized for tech" },
-                    { slug: "corporate", name: "Corporate Executive", desc: "Rigid grid, double column summary" },
-                    { slug: "creative", name: "Creative Editorial", desc: "Elegant titles & subtle colors" },
-                    { slug: "startup", name: "Modern Startup", desc: "Bold headers & clean spacing" }
+                    { slug: "minimal", name: "Classic Minimalist", desc: "Clean & timeless professional layout" },
+                    { slug: "developer", name: "Technical / Monospace", desc: "Monospace elements built for tech & engineering" },
+                    { slug: "corporate", name: "Executive Corporate", desc: "Sleek, rigid layouts optimized for business & leadership" },
+                    { slug: "creative", name: "Creative Editorial", desc: "Distinct typography & styling for creative roles" },
+                    { slug: "startup", name: "Modern Startup", desc: "Bold headers, clean borders & fresh design" }
                   ].map((temp) => (
                     <button
                       key={temp.slug}
@@ -472,7 +549,7 @@ export default function BuilderPage() {
                         setTemplateDropdownOpen(false);
                       }}
                       className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs transition-all flex flex-col gap-0.5 hover:bg-zinc-50 dark:hover:bg-zinc-850 cursor-pointer
-                        ${resume.templateSlug === temp.slug ? "bg-teal-50/50 dark:bg-teal-950/20 text-teal-800 dark:text-teal-400 font-semibold" : "text-zinc-700 dark:text-zinc-300"}`}
+                        ${resume.templateSlug === temp.slug ? "bg-teal-500/10 dark:bg-teal-500/20 text-teal-850 dark:text-teal-400 font-bold" : "text-zinc-700 dark:text-zinc-300"}`}
                     >
                       <span>{temp.name}</span>
                       <span className="text-[10px] text-zinc-400 font-normal truncate">{temp.desc}</span>
@@ -508,7 +585,7 @@ export default function BuilderPage() {
                         key={preset.hex}
                         onClick={() => handlePresetColorClick(preset.hex)}
                         className={`w-6 h-6 rounded-full border transition-all cursor-pointer hover:scale-110 flex items-center justify-center`}
-                        style={{ 
+                        style={{
                           backgroundColor: preset.hex,
                           borderColor: resume.themeConfig.primaryColor === preset.hex ? "white" : "transparent",
                           boxShadow: resume.themeConfig.primaryColor === preset.hex ? "0 0 0 2px var(--primary)" : "none"
@@ -545,8 +622,8 @@ export default function BuilderPage() {
                         key={f.key}
                         onClick={() => updateThemeConfig({ fontFamily: f.key as any })}
                         className={`py-1 text-[10px] font-semibold rounded border text-center transition-all cursor-pointer
-                          ${resume.themeConfig.fontFamily === f.key 
-                            ? "border-teal-700 bg-teal-50/55 text-teal-850 dark:bg-teal-950/20 dark:text-teal-400" 
+                          ${resume.themeConfig.fontFamily === f.key
+                            ? "border-teal-700 bg-teal-50/55 text-teal-850 dark:bg-teal-950/20 dark:text-teal-400"
                             : "border-zinc-200 dark:border-zinc-800 text-zinc-650 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-850"}`}
                       >
                         {f.name.split(" ")[0]}
@@ -600,33 +677,64 @@ export default function BuilderPage() {
           {/* AI Review & Tailor Button */}
           <button
             onClick={() => setAiPanelOpen(true)}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 bg-teal-50 hover:bg-teal-100/80 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-teal-600/35 dark:border-teal-500/30 text-teal-700 dark:text-teal-400 font-extrabold text-xs rounded-lg transition-all cursor-pointer shadow-sm hover:shadow-md animate-glow-teal hover:scale-[1.02] no-print"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 bg-teal-50 hover:bg-teal-100/80 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-teal-600/35 dark:border-teal-500/30 text-teal-700 dark:text-teal-400 font-extrabold text-xs rounded-lg transition-all cursor-pointer shadow-sm hover:shadow-md hover:scale-[1.02] no-print"
             title="Analyze and optimize your resume with Gemini AI"
           >
-            <Sparkles className="w-3.5 h-3.5 text-teal-650 dark:text-teal-400 animate-pulse" />
+            <Sparkles className="w-3.5 h-3.5 text-teal-650 dark:text-teal-400" />
             AI Review & Tailor
+          </button>
+
+          {/* Save Action */}
+          <button
+            onClick={handleSave}
+            disabled={savingStatus === "saving"}
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 font-extrabold text-xs rounded-lg transition-all cursor-pointer shadow-xs hover:scale-[1.02] border
+              ${savingStatus === "unsaved"
+                ? "bg-amber-600 hover:bg-amber-700 border-amber-600 text-white shadow-amber-600/10 animate-pulse"
+                : savingStatus === "saving"
+                  ? "bg-zinc-100 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-zinc-400 dark:text-zinc-500 cursor-not-allowed"
+                  : savingStatus === "error"
+                    ? "bg-red-650 hover:bg-red-750 border-red-650 text-white"
+                    : "bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200"
+              }`}
+            title="Save changes (Ctrl + S)"
+          >
+            {savingStatus === "saving" ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Save className="w-3.5 h-3.5" />
+            )}
+            <span>
+              {savingStatus === "saving" ? "Saving..." : savingStatus === "unsaved" ? "Save Progress" : "Saved"}
+            </span>
+            <span className="hidden lg:inline text-[9px] opacity-60 font-mono ml-0.5">Ctrl+S</span>
           </button>
 
           {/* Download/Print Action */}
           <button
             onClick={handlePrint}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs rounded-lg transition-colors cursor-pointer shadow-md shadow-teal-700/10"
-            title="Save and print to PDF format"
+            disabled={isExporting}
+            className="flex items-center gap-1.5 px-3.5 py-1.5 bg-teal-700 hover:bg-teal-800 disabled:bg-teal-850/80 disabled:cursor-not-allowed text-white font-bold text-xs rounded-lg transition-all cursor-pointer shadow-md shadow-teal-700/10"
+            title={isExporting ? "Generating PDF document on server..." : "Export to high-fidelity PDF format"}
           >
-            <Printer className="w-3.5 h-3.5" />
-            Export PDF
+            {isExporting ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Printer className="w-3.5 h-3.5" />
+            )}
+            <span>{isExporting ? "Generating..." : "Export PDF"}</span>
           </button>
         </div>
       </header>
 
       {/* Main Workspace Frame */}
       <div className="flex-1 flex overflow-hidden relative">
-        
+
         {/* Navigation column (Vertical panel) with Drag & Drop Section Sorting */}
         <aside className="w-16 md:w-56 bg-white dark:bg-zinc-900 border-r border-zinc-200 dark:border-zinc-850 flex flex-col justify-between py-4 select-none shrink-0 no-print">
           <div className="space-y-4">
             <div className="hidden md:block text-[9px] font-extrabold text-zinc-400 px-4 uppercase tracking-wider mb-2">Reorder & Select Sections</div>
-            
+
             <DndContext
               sensors={sensors}
               collisionDetection={closestCenter}
@@ -654,20 +762,20 @@ export default function BuilderPage() {
             <div className="px-2">
               <button
                 onClick={() => setShowAddCustomModal(true)}
-                className="w-full flex items-center justify-center gap-1.5 px-3 py-2 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                className="w-full flex items-center justify-center gap-1.5 px-3 py-2 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 text-xs font-bold rounded-lg transition-colors cursor-pointer border border-transparent hover:border-zinc-200 dark:hover:border-zinc-700"
               >
-                <Plus className="w-3.5 h-3.5 text-teal-705 dark:text-teal-400" />
-                <span className="hidden md:inline">Custom List</span>
+                <Plus className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
+                <span className="hidden md:inline">Add Custom Section</span>
               </button>
             </div>
           </div>
 
-          <div className="px-4 text-[10px] text-zinc-400 hidden md:block leading-relaxed">
-            <div className="flex items-center gap-1 font-bold text-zinc-500 mb-1">
-              <Sparkles className="w-3 h-3 text-amber-500 fill-amber-500" />
-              Multi-Sector Friendly
+          <div className="mx-3 p-3 bg-zinc-50 dark:bg-zinc-950 border border-zinc-150 dark:border-zinc-850 rounded-xl text-[11px] text-zinc-500 dark:text-zinc-400 hidden md:block leading-relaxed space-y-1.5 shadow-2xs">
+            <div className="flex items-center gap-1.5 font-bold text-zinc-700 dark:text-zinc-250">
+              <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+              Recruiter Tip
             </div>
-            Quantify achievements with strong metrics suitable for any sector.
+            <p>💡 Resumes with specific numbers (like <strong className="text-teal-700 dark:text-teal-400 font-semibold">"saved 15% in costs"</strong> or <strong className="text-teal-700 dark:text-teal-400 font-semibold">"led 12 projects"</strong>) perform much better than resumes with generic descriptions!</p>
           </div>
         </aside>
 
@@ -683,14 +791,14 @@ export default function BuilderPage() {
           {/* Interactive Live preview panel */}
           <div className="flex-1 overflow-hidden relative flex flex-col">
             {/* Live Indicator banner */}
-            <div className="bg-zinc-100 dark:bg-zinc-950 border-b border-zinc-200/50 dark:border-zinc-900/50 px-6 py-2 flex items-center justify-between text-xs text-zinc-500 select-none shrink-0 no-print font-sans">
-              <span className="flex items-center gap-1.5 font-bold text-[10px] uppercase tracking-wider text-teal-700 dark:text-teal-400">
-                <span className="w-2 h-2 rounded-full bg-teal-605 animate-ping" />
-                Live Canva Preview
+            <div className="bg-zinc-100 dark:bg-zinc-950 border-b border-zinc-200/50 dark:border-zinc-900/50 px-6 py-2.5 flex items-center justify-between text-xs text-zinc-550 select-none shrink-0 no-print font-sans">
+              <span className="flex items-center gap-2 font-bold text-[10px] uppercase tracking-wider text-teal-700 dark:text-teal-400">
+                <span className="w-1.5 h-1.5 rounded-full bg-teal-600 animate-pulse" />
+                Live Preview
               </span>
-              <span className="hidden sm:inline text-[10px] font-medium text-zinc-450">💡 Click any text element on the paper to jump straight to its editor!</span>
+              <span className="hidden sm:inline text-[11px] text-zinc-500 dark:text-zinc-400 font-medium">✨ Click directly on any text in the preview to edit it instantly!</span>
             </div>
-            
+
             <div className="flex-1 overflow-hidden">
               <PreviewContainer />
             </div>
@@ -710,7 +818,7 @@ export default function BuilderPage() {
           <div className="w-full max-w-sm bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 shadow-2xl animate-scale-up">
             <div className="flex justify-between items-center mb-4">
               <h3 className="font-bold text-sm text-zinc-900 dark:text-zinc-50">Create Custom Section</h3>
-              <button 
+              <button
                 onClick={() => setShowAddCustomModal(false)}
                 className="p-1 text-zinc-400 hover:text-zinc-650 dark:hover:text-zinc-200 rounded-lg cursor-pointer"
               >
