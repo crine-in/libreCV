@@ -19,7 +19,7 @@ All contributors are expected to adhere to our [Code of Conduct](./CODE_OF_CONDU
 1. **Fork the Repository**: Create a personal fork of the repository on GitHub.
 2. **Clone Locally**:
    ```bash
-   git clone https://github.com/hul0/librecv.git
+   git clone https://github.com/crine-in/librecv.git
    cd librecv
    ```
 3. **Install Dependencies**: We use `pnpm` as our primary package manager.

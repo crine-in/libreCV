@@ -16,16 +16,49 @@ export const metadata: Metadata = {
     "interactive online CV",
     "agronomist CV",
     "developer resume",
-    "healthcare CV"
+    "healthcare CV",
+    "AI resume builder",
+    "privacy-first resume"
   ],
+  alternates: {
+    canonical: "https://librecv.crine.in",
+  },
+  icons: {
+    icon: [
+      { url: "/logo.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "any" }
+    ],
+    apple: [
+      { url: "/logo.svg", type: "image/svg+xml" }
+    ],
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
   openGraph: {
     title: "LibreCV — Open Source, ATS-Friendly AI Resume Builder",
     description: "Build recruiter-ready resumes with pixel-perfect printing and absolute data privacy. 100% free and open-source.",
-    url: "https://librecv.vercel.app",
+    url: "https://librecv.crine.in",
     siteName: "LibreCV",
+    images: [
+      {
+        url: "/opengraph-image.png",
+        width: 1200,
+        height: 630,
+        alt: "LibreCV — Open Source, ATS-Friendly AI Resume Builder",
+      },
+    ],
     locale: "en_US",
-    type: "website"
-  }
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "LibreCV — Open Source, ATS-Friendly AI Resume Builder",
+    description: "Build recruiter-ready resumes with pixel-perfect printing and absolute data privacy. 100% free and open-source.",
+    creator: "@librecv",
+    images: ["/opengraph-image.png"],
+  },
 };
 
 export default function Home() {
@@ -42,7 +75,7 @@ export default function Home() {
     },
     "description": "An open-source, ATS-friendly, interactive resume and CV builder designed for all industries, featuring high-fidelity professional print templates.",
     "softwareVersion": "0.1.0",
-    "license": "https://github.com/hul0/librecv/blob/main/LICENSE"
+    "license": "https://github.com/crine-in/librecv/blob/main/LICENSE"
   };
 
   return (
@@ -52,7 +85,7 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      
+
       {/* Root Layout Rendering */}
       <Navbar />
       <LandingClient />

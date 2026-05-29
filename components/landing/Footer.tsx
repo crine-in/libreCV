@@ -33,7 +33,7 @@ export default function Footer() {
           </p>
           <div className="flex items-center gap-3 pt-2">
             <a
-              href="https://github.com/hul0/librecv"
+              href="https://github.com/crine-in/librecv"
               target="_blank"
               rel="noopener noreferrer"
               className="p-2 border border-zinc-250 dark:border-zinc-800 hover:border-zinc-950 dark:hover:border-white hover:text-zinc-950 dark:hover:text-white transition-colors rounded-none bg-white dark:bg-zinc-950"
@@ -100,7 +100,7 @@ export default function Footer() {
           <ul className="space-y-2.5 text-xs font-medium">
             <li>
               <a
-                href="https://github.com/hul0/librecv"
+                href="https://github.com/crine-in/librecv"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-zinc-950 dark:hover:text-white transition-colors"
@@ -110,7 +110,7 @@ export default function Footer() {
             </li>
             <li>
               <a
-                href="https://github.com/hul0/librecv/issues"
+                href="https://github.com/crine-in/librecv/issues"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-zinc-950 dark:hover:text-white transition-colors"
@@ -120,7 +120,7 @@ export default function Footer() {
             </li>
             <li>
               <a
-                href="https://github.com/hul0/librecv/blob/main/LICENSE"
+                href="https://github.com/crine-in/librecv/blob/main/LICENSE"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-zinc-950 dark:hover:text-white transition-colors"
@@ -161,7 +161,7 @@ export default function Footer() {
             LibreCV © {currentYear}
           </span>
           <span className="flex items-center gap-1.5">
-            Made with <FiHeart className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-650 fill-zinc-400 dark:text-zinc-650" /> by the open source community
+            - by <Link href="https://www.crine.in" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-950 dark:hover:text-white transition-colors">CRINE</Link>
           </span>
         </div>
       </div>

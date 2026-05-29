@@ -19,13 +19,75 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+import type { Viewport } from "next";
+
+export const viewport: Viewport = {
+  themeColor: "#09090b",
+  colorScheme: "dark",
+  width: "device-width",
+  initialScale: 1,
+};
+
 export const metadata: Metadata = {
-  title: "LibreCV - Open Source AI CV Builder",
-  description: "Build a professional CV with AI assistance",
+  metadataBase: new URL("https://librecv.crine.in"),
+  title: {
+    default: "LibreCV — Open Source AI CV Builder",
+    template: "%s | LibreCV",
+  },
+  description: "Create professional, recruiter-ready resumes with intuitive visual controls and absolute data privacy. 100% free, open-source, and parser-compatible.",
+  applicationName: "LibreCV",
+  authors: [{ name: "LibreCV Contributors", url: "https://github.com/crine-in/librecv" }],
+  generator: "Next.js",
+  keywords: [
+    "resume builder",
+    "open source cv builder",
+    "ATS compliant resume templates",
+    "privacy-first resume creator",
+    "professional CV maker",
+    "interactive online CV",
+    "agronomist CV",
+    "developer resume",
+    "healthcare CV",
+    "markdown resume"
+  ],
+  referrer: "origin-when-cross-origin",
+  creator: "LibreCV team",
+  publisher: "LibreCV team",
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    nocache: false,
+    googleBot: {
+      index: true,
+      follow: true,
+      noimageindex: false,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  icons: {
+    icon: [
+      { url: "/logo.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "any" }
+    ],
+    apple: [
+      { url: "/logo.svg", type: "image/svg+xml" }
+    ],
+  },
+  manifest: "/manifest.json",
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
-    title: "LibreCV - Open Source AI CV Builder",
-    description: "Build a professional CV with AI assistance",
-    url: "https://librecv.vercel.app",
+    title: "LibreCV — Open Source AI CV Builder",
+    description: "Create professional, recruiter-ready resumes with intuitive visual controls and absolute data privacy. 100% free, open-source, and parser-compatible.",
+    url: "https://librecv.crine.in",
     siteName: "LibreCV",
     images: [
       {
@@ -37,6 +99,13 @@ export const metadata: Metadata = {
     ],
     locale: "en_US",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "LibreCV — Open Source AI CV Builder",
+    description: "Create professional, recruiter-ready resumes with intuitive visual controls and absolute data privacy. 100% free, open-source, and parser-compatible.",
+    creator: "@librecv",
+    images: ["/opengraph-image.png"],
   },
 };
 
