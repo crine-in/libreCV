@@ -5,7 +5,7 @@
 ---
 
 <p align="center">
-  <img src="/logo-full.png" alt="LibreCV Banner" width="600" style="border-radius: 12px; box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);" />
+  <img src="public/logo.svg" alt="LibreCV Logo" width="128" />
 </p>
 
 LibreCV is a modern, open-source web application designed to empower individuals from **every work sector** — from software engineers to sustainable crop farmers, logistics coordinators, and creative designers — to create elegant, impact-driven, and highly professional CVs. By pairing intuitive, real-time builders with Gemini-powered AI, LibreCV simplifies ATS optimization, accomplishment tailoring, and structural polishing into a unified workspace.
@@ -45,13 +45,13 @@ The following diagram illustrates the parsing, structuring, and persistence life
 
 ```mermaid
 graph TD
-    A[Dashboard Importer Modal] -->|Paste raw text| B[Gemini Parser Route /api/ai/parse-resume]
+    A[Dashboard Importer Modal] -->|Paste raw text| B["Gemini Parser Route /api/ai/parse-resume"]
     B -->|Output structured JSON| C[Dashboard Steps Preview]
     C -->|Choose Template + Launch| D[Client v4 UUID Generation]
-    D -->|Insert into DB| E{Supabase / local DB}
+    D -->|Insert into DB| E{"Supabase / local DB"}
     E -->|Success| F[Hydrate Zustand Store]
     E -->|Fallback| G[LocalStorage Backup Cache]
-    F -->|Redirect| H[/builder Real-Time Workspace]
+    F -->|Redirect| H["/builder Real-Time Workspace"]
     H -->|AutoSave debounced| I[Sync to Database]
 ```
 
@@ -72,12 +72,12 @@ graph TD
 
 Follow these steps to run your own development instance of LibreCV:
 
-### Prerequisities
+### Prerequisites
 Make sure you have Node.js (v18+) and your preferred package manager (pnpm, npm, yarn) installed.
 
 ### 1. Clone the repository & install dependencies
 ```bash
-git clone https://github.com/your-username/librecv.git
+git clone https://github.com/crine-in/librecv.git
 cd librecv
 pnpm install
 ```
@@ -96,7 +96,7 @@ GEMINI_API_KEY=your-google-gemini-api-key
 ```
 
 ### 3. Database Schema Migration
-To initialize your Supabase Postgres database, navigate to your Supabase SQL Editor and run the queries defined inside [schema.sql](/supabase/migrations/schema.sql). This will set up:
+To initialize your Supabase Postgres database, navigate to your Supabase SQL Editor and run the queries defined inside [schema.sql](./supabase/migrations/schema.sql). This will set up:
 - The `profiles` table (automatically synced via trigger upon user registration)
 - The `templates` catalog
 - The `resumes` table with standard RFC 4122 `UUID` identifiers
@@ -114,8 +114,8 @@ Open [http://localhost:3000](http://localhost:3000) on your local browser to beg
 
 We welcome contributions from developers, designers, copywriters, and professionals of all sectors! 
 
-To get started, please read our [CONTRIBUTING.md](/CONTRIBUTING.md) guide and review our [CODE_OF_CONDUCT.md](/CODE_OF_CONDUCT.md).
+To get started, please read our [CONTRIBUTING.md](./CONTRIBUTING.md) guide and review our [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md).
 
 ## 📄 License
 
-LibreCV is open-source software licensed under the AGPL3.0 License. See [LICENSE](/LICENSE) for details.
+LibreCV is open-source software licensed under the AGPL3.0 License. See [LICENSE](./LICENSE) for details.
